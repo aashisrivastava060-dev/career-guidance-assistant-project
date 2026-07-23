@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exam Study Planner</title>
+  <meta name="description" content="Turn your exam date, topics, and free hours into a real day-by-day revision schedule.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="ticket">
+    <div class="perforation" aria-hidden="true"></div>
+
+    <header class="ticket-header">
+      <div class="header-row">
+        <div class="brand">
+          <span class="eyebrow">ADMIT CARD &middot; STUDY EDITION</span>
+          <h1>Exam Study Planner</h1>
+        </div>
+        <div class="header-meta">
+          <span class="serial">No. ES&ndash;2026&ndash;0417</span>
+          <a class="heroes-btn" href="https://digitalheroesco.com" target="_blank" rel="noopener noreferrer">Built for Digital Heroes</a>
+        </div>
+      </div>
+    </header>
+
+    <section class="countdown" aria-live="polite">
+      <div class="countdown-box">
+        <span class="countdown-number" id="countdownNumber">&mdash;</span>
+        <span class="countdown-label">days until exam</span>
+      </div>
+      <p class="countdown-status" id="countdownStatus">Fill in your exam details below to begin.</p>
+    </section>
+
+    <section class="form-ledger" aria-label="Plan your exam">
+      <h2 class="ledger-title">01 &mdash; Your Exam</h2>
+
+      <div class="field-row">
+        <label for="examName">Exam name</label>
+        <input type="text" id="examName" placeholder="e.g. Physics Mid-Term">
+      </div>
+
+      <div class="field-row two-col">
+        <div>
+          <label for="examDate">Exam date</label>
+          <input type="date" id="examDate">
+        </div>
+        <div>
+          <label for="dailyHours">Free hours per day</label>
+          <input type="number" id="dailyHours" min="0.5" max="16" step="0.5" value="3">
+        </div>
+      </div>
+
+      <div class="field-row checkbox-row">
+        <label class="checkbox-label">
+          <input type="checkbox" id="skipWeekends">
+          Keep weekends free (skip Sat &amp; Sun in the plan)
+        </label>
+      </div>
+
+      <h2 class="ledger-title">02 &mdash; Topics To Cover</h2>
+
+      <div class="field-row two-col topic-input-row">
+        <div>
+          <label for="topicName">Subject / topic</label>
+          <input type="text" id="topicName" placeholder="e.g. Thermodynamics">
+        </div>
+        <div>
+          <label for="topicHours">Hours needed</label>
+          <input type="number" id="topicHours" min="0.5" step="0.5" placeholder="e.g. 6">
+        </div>
+      </div>
+      <button type="button" id="addTopicBtn" class="btn-secondary">+ Add topic</button>
+
+      <ul class="topic-list" id="topicList" aria-live="polite">
+        <li class="empty-row" id="topicEmptyRow">No subjects added yet &mdash; add your first one above.</li>
+      </ul>
+
+      <button type="button" id="generateBtn" class="btn-primary">Generate my schedule</button>
+      <p class="form-error" id="formError" role="alert"></p>
+    </section>
+
+    <section class="schedule-ledger" id="scheduleSection" hidden>
+      <h2 class="ledger-title">03 &mdash; Your Day-By-Day Plan</h2>
+      <p class="shortfall-note" id="shortfallNote" hidden></p>
+      <div class="table-wrap">
+        <table class="schedule-table" id="scheduleTable">
+          <thead>
+            <tr>
+              <th scope="col">Day</th>
+              <th scope="col">Date</th>
+              <th scope="col">Subjects scheduled</th>
+              <th scope="col">Hours</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="ticket-footer">
+      <div class="footer-row">
+        <div class="footer-identity">
+          <p class="footer-name" id="footerName">YOUR FULL NAME</p>
+          <p class="footer-email"><a href="mailto:your.email@example.com" id="footerEmail">your.email@example.com</a></p>
+        </div>
+        <p class="footer-blurb">I built this because I always pushed revision to the last two days before an exam and burned out &mdash; this spreads the same topics evenly across whatever time is actually left.</p>
+      </div>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

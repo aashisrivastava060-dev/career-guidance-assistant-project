@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Career Guidance Assistant</title>
+<style>
+  :root{
+    --navy:#1E2761;
+    --deepblue:#0F62FE;
+    --teal:#028090;
+    --amber:#E08E1D;
+    --coral:#F96167;
+    --ink:#1a1a2e;
+    --muted:#5b6672;
+    --bg:#F5F7FA;
+    --card:#ffffff;
+    --border:#E3E9EE;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+    background:linear-gradient(160deg,#eef3f8 0%, #e6edf5 100%);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  header{
+    background:var(--navy);
+    color:#fff;
+    padding:28px 6vw 22px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::after{
+    content:"";
+    position:absolute; right:-60px; top:-80px;
+    width:220px; height:220px; border-radius:50%;
+    background:rgba(15,98,254,0.35);
+  }
+  .eyebrow{
+    text-transform:uppercase; letter-spacing:2px; font-size:12px;
+    color:#F2A541; font-weight:700; margin-bottom:6px;
+  }
+  h1{ margin:0 0 6px; font-size:clamp(22px,3.4vw,32px); font-weight:800;}
+  header p{ margin:0; color:#CADCFC; max-width:640px; font-size:14.5px; }
+
+  main{
+    max-width:920px; margin:-18px auto 60px; padding:0 6vw;
+    position:relative; z-index:2;
+  }
+  .card{
+    background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); padding:26px 28px;
+    box-shadow:0 10px 30px rgba(30,39,97,0.08);
+    margin-bottom:22px;
+  }
+  .card h2{ margin-top:0; font-size:18px; color:var(--navy); }
+  .step-label{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:26px; height:26px; border-radius:50%;
+    background:var(--deepblue); color:#fff; font-size:13px; font-weight:700;
+    margin-right:10px;
+  }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .chip{
+    padding:8px 14px; border-radius:999px; border:1.5px solid var(--border);
+    background:#F7F9FB; cursor:pointer; font-size:13.5px; color:var(--ink);
+    transition:all .15s ease; user-select:none;
+  }
+  .chip:hover{ border-color:var(--deepblue); }
+  .chip.selected{
+    background:var(--deepblue); border-color:var(--deepblue); color:#fff; font-weight:600;
+  }
+  textarea{
+    width:100%; margin-top:14px; padding:12px 14px; border-radius:10px;
+    border:1.5px solid var(--border); font-family:inherit; font-size:14px;
+    resize:vertical; min-height:64px;
+  }
+  textarea:focus, .chip:focus-visible{ outline:2px solid var(--deepblue); outline-offset:2px; }
+
+  .cta-row{ display:flex; align-items:center; gap:14px; margin-top:20px; flex-wrap:wrap; }
+  button.primary{
+    background:var(--deepblue); color:#fff; border:none; padding:13px 26px;
+    border-radius:10px; font-size:14.5px; font-weight:700; cursor:pointer;
+    transition:transform .1s ease, box-shadow .15s ease;
+  }
+  button.primary:hover{ box-shadow:0 6px 18px rgba(15,98,254,0.35); transform:translateY(-1px); }
+  button.primary:disabled{ background:#A9B7CE; cursor:not-allowed; box-shadow:none; transform:none; }
+  .hint{ font-size:12.5px; color:var(--muted); }
+
+  #results{ display:none; }
+  .result-card{
+    border:1px solid var(--border); border-radius:12px; padding:18px 20px;
+    margin-bottom:14px; background:#fff; position:relative;
+  }
+  .result-card.top{ border-color:var(--amber); background:#FFFBF3; }
+  .rank-badge{
+    position:absolute; top:-10px; left:16px; background:var(--amber); color:#fff;
+    font-size:11px; font-weight:800; padding:3px 10px; border-radius:999px;
+    letter-spacing:.5px;
+  }
+  .result-head{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .result-head h3{ margin:6px 0 4px; font-size:17px; color:var(--navy); }
+  .score{ font-weight:800; font-size:15px; color:var(--teal); }
+  .bar-track{ height:7px; background:#EDF1F5; border-radius:6px; overflow:hidden; margin:8px 0 10px; }
+  .bar-fill{ height:100%; background:linear-gradient(90deg,var(--deepblue),var(--teal)); border-radius:6px; transition:width .6s ease; }
+  .result-desc{ font-size:13.5px; color:#374151; line-height:1.5; margin:0 0 8px; }
+  .tags{ display:flex; flex-wrap:wrap; gap:6px; }
+  .tag{ font-size:11.5px; background:#EEF3F8; color:var(--navy); padding:3px 9px; border-radius:999px; font-weight:600; }
+
+  .empty-note{ font-size:13px; color:var(--muted); font-style:italic; margin-top:6px;}
+  footer{ text-align:center; font-size:12px; color:var(--muted); padding:20px 6vw 40px; }
+  @media (max-width:560px){ .card{padding:20px;} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">IBM SkillsBuild</div>
+  <h1>AI Career Guidance Assistant</h1>
+  <p>Pick a few interests and skills below, add anything else in your own words, and get instant, personalized career-path suggestions — powered by a lightweight matching model running right here in your browser.</p>
+</header>
+
+<main>
+  <div class="card">
+    <h2><span class="step-label">1</span>Select your interests</h2>
+    <div class="chips" id="interestChips"></div>
+
+    <h2 style="margin-top:26px;"><span class="step-label">2</span>Select your strengths</h2>
+    <div class="chips" id="skillChips"></div>
+
+    <h2 style="margin-top:26px;"><span class="step-label">3</span>Anything else about you? <span class="hint">(optional)</span></h2>
+    <textarea id="freeText" placeholder="e.g. I enjoy solving puzzles, I'm good with people, I like building things with my hands..."></textarea>
+
+    <div class="cta-row">
+      <button class="primary" id="goBtn" disabled>Get My Career Matches</button>
+      <span class="hint" id="selHint">Select at least one interest or skill to continue.</span>
+    </div>
+  </div>
+
+  <div class="card" id="results">
+    <h2>Your Top Career Matches</h2>
+    <div id="resultsList"></div>
+    <p class="empty-note">Matches are generated from a curated career dataset — future versions can draw on live labour-market data for even sharper recommendations.</p>
+  </div>
+</main>
+
+<footer>Built for the IBM SkillsBuild Masterclass 5 project · AI Career Guidance Assistant</footer>
+
+<script>
+const INTERESTS = ["Technology","Data & Numbers","Design & Creativity","People & Communication","Business & Strategy","Science & Research","Helping Others","Writing & Content"];
+const SKILLS = ["Problem Solving","Coding","Communication","Analytical Thinking","Creativity","Leadership","Attention to Detail","Empathy"];
+
+const CAREERS = [
+  { name:"Data Analyst", tags:["Data & Numbers","Analytical Thinking","Coding"], desc:"Turns raw data into insights that guide business decisions using SQL, spreadsheets, and visualization tools.", next:["SQL","Excel/Power BI","Statistics basics"] },
+  { name:"Software Developer", tags:["Technology","Coding","Problem Solving"], desc:"Builds and maintains applications, websites, or systems using programming languages and frameworks.", next:["Python/JavaScript","Git & version control","DSA fundamentals"] },
+  { name:"UX/UI Designer", tags:["Design & Creativity","Creativity","Empathy"], desc:"Designs intuitive, visually engaging digital experiences by researching user needs and prototyping interfaces.", next:["Figma","User research basics","Visual design principles"] },
+  { name:"Marketing & Brand Strategist", tags:["Business & Strategy","Communication","Creativity"], desc:"Shapes how a brand is perceived and drives growth through campaigns, positioning, and storytelling.", next:["Digital marketing basics","Analytics tools","Content strategy"] },
+  { name:"Human Resources / People Ops", tags:["People & Communication","Empathy","Leadership"], desc:"Supports hiring, culture, and employee growth — connecting business goals with people's wellbeing.", next:["HR fundamentals","Conflict resolution","HRIS tools"] },
+  { name:"Research Scientist", tags:["Science & Research","Analytical Thinking","Attention to Detail"], desc:"Investigates open questions through structured experiments and data, often within academia or R&D teams.", next:["Research methods","Statistical software","Academic writing"] },
+  { name:"Career / Guidance Counselor", tags:["Helping Others","Empathy","Communication"], desc:"Helps individuals identify strengths and navigate education or career decisions — the human side of this very project!", next:["Counseling basics","Active listening","Labour-market awareness"] },
+  { name:"Content Writer / Editor", tags:["Writing & Content","Creativity","Communication"], desc:"Crafts clear, compelling written content across blogs, marketing, journalism, or technical documentation.", next:["Writing portfolio","SEO basics","Editing skills"] },
+  { name:"Product Manager", tags:["Business & Strategy","Leadership","Problem Solving"], desc:"Bridges business, design, and engineering to decide what gets built and why, guiding a product's roadmap.", next:["Prioritization frameworks","Basic analytics","Cross-team communication"] },
+  { name:"AI / Machine Learning Engineer", tags:["Technology","Data & Numbers","Coding","Analytical Thinking"], desc:"Designs and trains models — like the recommendation engine behind this very assistant — to solve real-world problems.", next:["Python & ML libraries","Statistics & linear algebra","Model deployment basics"] },
+];
+
+function renderChips(containerId, options){
+  const el = document.getElementById(containerId);
+  options.forEach(opt=>{
+    const chip = document.createElement('div');
+    chip.className='chip';
+    chip.textContent=opt;
+    chip.tabIndex=0;
+    chip.setAttribute('role','button');
+    chip.addEventListener('click', ()=>toggleChip(chip));
+    chip.addEventListener('keypress', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggleChip(chip);} });
+    el.appendChild(chip);
+  });
+}
+function toggleChip(chip){
+  chip.classList.toggle('selected');
+  updateButtonState();
+}
+function getSelected(containerId){
+  return Array.from(document.querySelectorAll('#'+containerId+' .chip.selected')).map(c=>c.textContent);
+}
+function updateButtonState(){
+  const total = getSelected('interestChips').length + getSelected('skillChips').length;
+  const btn = document.getElementById('goBtn');
+  const hint = document.getElementById('selHint');
+  btn.disabled = total === 0;
+  hint.textContent = total===0 ? "Select at least one interest or skill to continue." : "Ready — click to see your matches.";
+}
+
+renderChips('interestChips', INTERESTS);
+renderChips('skillChips', SKILLS);
+
+document.getElementById('goBtn').addEventListener('click', ()=>{
+  const chosen = [...getSelected('interestChips'), ...getSelected('skillChips')];
+  const freeText = document.getElementById('freeText').value.toLowerCase();
+
+  const scored = CAREERS.map(career=>{
+    let score = 0;
+    career.tags.forEach(tag=>{
+      if(chosen.includes(tag)) score += 1;
+      if(freeText && tag.toLowerCase().split(/[\s&/]+/).some(w=>w.length>3 && freeText.includes(w))) score += 0.4;
+    });
+    const pct = Math.min(100, Math.round((score / Math.max(2, career.tags.length)) * 100));
+    return {...career, pct};
+  }).filter(c=>c.pct>0).sort((a,b)=>b.pct-a.pct).slice(0,4);
+
+  const resultsList = document.getElementById('resultsList');
+  resultsList.innerHTML = '';
+
+  if(scored.length===0){
+    resultsList.innerHTML = '<p class="empty-note">No strong matches found yet — try selecting a few more interests or skills.</p>';
+  } else {
+    scored.forEach((c,i)=>{
+      const div = document.createElement('div');
+      div.className = 'result-card' + (i===0 ? ' top':'');
+      div.innerHTML = `
+        ${i===0 ? '<div class="rank-badge">TOP MATCH</div>' : ''}
+        <div class="result-head">
+          <h3>${c.name}</h3>
+          <span class="score">${c.pct}% match</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${c.pct}%"></div></div>
+        <p class="result-desc">${c.desc}</p>
+        <div class="tags">${c.next.map(n=>`<span class="tag">${n}</span>`).join('')}</div>
+      `;
+      resultsList.appendChild(div);
+    });
+  }
+
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('results').scrollIntoView({behavior:'smooth', block:'start'});
+});
+</script>
+</body>
+</html>
